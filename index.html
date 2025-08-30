@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Merziya Hussain - AI Portfolio Assistant</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --accent-gradient: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            --warm-gradient: linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%);
+            --creative-gradient: linear-gradient(135deg, #a18cd1 0%, #fbc2eb 100%);
+            --success-color: #00ff88;
+            --text-dark: #2c3e50;
+            --text-light: #6c757d;
+            --bg-light: #f8f9fa;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Inter', sans-serif;
+            background: var(--primary-gradient);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Animated background elements */
+        .bg-elements {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .floating-shape {
+            position: absolute;
+            opacity: 0.1;
+            animation: float 20s infinite linear;
+        }
+
+        .shape-1 {
+            top: 10%;
+            left: 10%;
+            width: 60px;
+            height: 60px;
+            background: var(--accent-gradient);
+            border-radius: 50%;
+            animation-delay: 0s;
+        }
+
+        .shape-2 {
+            top: 70%;
+            right: 15%;
+            width: 40px;
+            height: 40px;
+            background: var(--warm-gradient);
+            border-radius: 30%;
+            animation-delay: -5s;
+        }
+
+        .shape-3 {
+            bottom: 20%;
+            left: 20%;
+            width: 80px;
+            height: 30px;
+            background: var(--creative-gradient);
+            border-radius: 15px;
+            animation-delay: -10s;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            25% { transform: translateY(-20px) rotate(90deg); }
+            50% { transform: translateY(-10px) rotate(180deg); }
+            75% { transform: translateY(-30px) rotate(270deg); }
+        }
+
+        .chat-container {
+            width: 100%;
+            max-width: 850px;
+            height: 90vh;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(15px);
+            border-radius: 24px;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.15);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .chat-header {
+            background: var(--accent-gradient);
+            color: white;
+            padding: 30px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .chat-header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            animation: headerShimmer 8s ease-in-out infinite;
+        }
+
+        @keyframes headerShimmer {
+            0%, 100% { transform: translate(-50%, -50%) rotate(0deg); }
+            50% { transform: translate(-50%, -50%) rotate(180deg); }
+        }
+
+        .profile-section {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .profile-avatar {
+            width: 60px;
+            height: 60px;
+            background: var(--warm-gradient);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            font-weight: bold;
+            color: white;
+            border: 3px solid rgba(255,255,255,0.3);
+            animation: avatarPulse 3s ease-in-out infinite;
+        }
+
+        @keyframes avatarPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .profile-info h1 {
+            font-size: 28px;
+            margin-bottom: 8px;
+            font-weight: 700;
+        }
+
+        .profile-info p {
+            opacity: 0.9;
+            font-size: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .status-indicator {
+            position: absolute;
+            top: 25px;
+            right: 30px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255,255,255,0.2);
+            padding: 8px 15px;
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            background: var(--success-color);
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        .status-text {
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 25px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            background: linear-gradient(to bottom, #fafbfc 0%, #f8f9fa 100%);
+        }
+
+        .message {
+            max-width: 75%;
+            animation: slideIn 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+
+        @keyframes slideIn {
+            from { 
+                opacity: 0; 
+                transform: translateY(25px) scale(0.95); 
+            }
+            to { 
+                opacity: 1; 
+                transform: translateY(0) scale(1); 
+            }
+        }
+
+        .message.bot {
+            align-self: flex-start;
+        }
+
+        .message.user {
+            align-self: flex-end;
+        }
+
+        .message-content {
+            padding: 18px 22px;
+            border-radius: 20px;
+            font-size: 15px;
+            line-height: 1.6;
+            position: relative;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+        }
+
+        .bot .message-content {
+            background: white;
+            color: var(--text-dark);
+            border-bottom-left-radius: 6px;
+            border: 1px solid #e9ecef;
+        }
+
+        .bot .message-content::before {
+            content: '🤖';
+            position: absolute;
+            top: -8px;
+            left: 15px;
+            background: white;
+            padding: 2px 6px;
+            border-radius: 10px;
+            font-size: 12px;
+            border: 1px solid #e9ecef;
+        }
+
+        .user .message-content {
+            background: var(--accent-gradient);
+            color: white;
+            border-bottom-right-radius: 6px;
+        }
+
+        .suggested-questions {
+            padding: 25px;
+            background: white;
+            border-top: 1px solid #e9ecef;
+        }
+
+        .suggested-questions h3 {
+            margin-bottom: 20px;
+            color: var(--text-dark);
+            font-size: 18px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .question-buttons {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 12px;
+        }
+
+        .question-btn {
+            background: linear-gradient(145deg, #ffffff 0%, #f8f9fa 100%);
+            border: 2px solid #e9ecef;
+            padding: 15px 20px;
+            border-radius: 16px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            color: var(--text-dark);
+            font-weight: 500;
+            text-align: left;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .question-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: var(--accent-gradient);
+            transition: left 0.3s ease;
+            z-index: 0;
+        }
+
+        .question-btn span {
+            position: relative;
+            z-index: 1;
+            transition: color 0.3s ease;
+        }
+
+        .question-btn:hover::before {
+            left: 0;
+        }
+
+        .question-btn:hover {
+            border-color: transparent;
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(79, 172, 254, 0.3);
+        }
+
+        .question-btn:hover span {
+            color: white;
+        }
+
+        .chat-input {
+            display: flex;
+            padding: 25px;
+            background: white;
+            border-top: 1px solid #e9ecef;
+            gap: 15px;
+        }
+
+        .input-field {
+            flex: 1;
+            padding: 16px 22px;
+            border: 2px solid #e9ecef;
+            border-radius: 25px;
+            font-size: 15px;
+            outline: none;
+            transition: all 0.3s ease;
+            background: #fafbfc;
+        }
+
+        .input-field:focus {
+            border-color: #4facfe;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(79, 172, 254, 0.1);
+        }
+
+        .send-btn {
+            padding: 16px 28px;
+            background: var(--accent-gradient);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: 600;
+            transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            min-width: 100px;
+            justify-content: center;
+        }
+
+        .send-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(79, 172, 254, 0.4);
+        }
+
+        .send-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .typing-indicator {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 18px 22px;
+            background: white;
+            border-radius: 20px;
+            border-bottom-left-radius: 6px;
+            max-width: 100px;
+            border: 1px solid #e9ecef;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+        }
+
+        .typing-dots {
+            display: flex;
+            gap: 4px;
+        }
+
+        .typing-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--accent-gradient);
+            animation: typing 1.4s infinite;
+        }
+
+        .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+        .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+
+        @keyframes typing {
+            0%, 60%, 100% { transform: scale(0.8); opacity: 0.5; }
+            30% { transform: scale(1.2); opacity: 1; }
+        }
+
+        /* Scrollbar styling */
+        .chat-messages::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .chat-messages::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .chat-messages::-webkit-scrollbar-thumb {
+            background: var(--accent-gradient);
+            border-radius: 3px;
+        }
+
+        /* Responsive design */
+        @media (max-width: 768px) {
+            body {
+                padding: 10px;
+            }
+
+            .chat-container {
+                height: 95vh;
+                border-radius: 20px;
+                max-width: 100%;
+            }
+
+            .chat-header {
+                padding: 20px;
+            }
+
+            .profile-section {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .profile-avatar {
+                width: 50px;
+                height: 50px;
+                font-size: 20px;
+            }
+
+            .profile-info h1 {
+                font-size: 24px;
+            }
+
+            .message {
+                max-width: 85%;
+            }
+
+            .question-buttons {
+                grid-template-columns: 1fr;
+            }
+
+            .chat-input {
+                padding: 20px;
+                gap: 10px;
+            }
+
+            .send-btn {
+                padding: 16px 20px;
+                min-width: 80px;
+            }
+
+            .status-indicator {
+                position: relative;
+                top: 0;
+                right: 0;
+                margin-top: 10px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .message-content {
+                padding: 15px 18px;
+                font-size: 14px;
+            }
+
+            .input-field, .send-btn {
+                padding: 14px 18px;
+                font-size: 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-elements">
+        <div class="floating-shape shape-1"></div>
+        <div class="floating-shape shape-2"></div>
+        <div class="floating-shape shape-3"></div>
+    </div>
+
+    <div class="chat-container">
+        <div class="chat-header">
+            <div class="status-indicator">
+                <div class="status-dot"></div>
+                <span class="status-text">Online</span>
+            </div>
+            <div class="profile-section">
+                <div class="profile-avatar">MH</div>
+                <div class="profile-info">
+                    <h1>Merziya Hussain</h1>
+                    <p><i class="fas fa-sparkles"></i> Marketing Professional • Portfolio Assistant</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="chat-messages" id="chatMessages">
+            <div class="message bot">
+                <div class="message-content">
+                    Hey there! 👋 I'm Merziya's AI assistant, and I'm genuinely excited to share her story with you. She's not just another marketer - she's someone who brings creativity, strategic thinking, and real results to everything she touches. Whether you're curious about her experience managing 50K+ social accounts or orchestrating major events like Collision, I've got all the details! What would you love to know? ✨
+                </div>
+            </div>
+        </div>
+
+        <div class="suggested-questions">
+            <h3><i class="fas fa-lightbulb"></i> Let's start the conversation:</h3>
+            <div class="question-buttons">
+                <button class="question-btn" onclick="askQuestion('What roles is Merziya looking for?')">
+                    <span>🎯 What roles is Merziya looking for?</span>
+                </button>
+                <button class="question-btn" onclick="askQuestion('Tell me about her key projects')">
+                    <span>🚀 Tell me about her key projects</span>
+                </button>
+                <button class="question-btn" onclick="askQuestion('What are her strongest skills?')">
+                    <span>💪 What are her strongest skills?</span>
+                </button>
+                <button class="question-btn" onclick="askQuestion('Why should we hire her?')">
+                    <span>⭐ Why should we hire her?</span>
+                </button>
+                <button class="question-btn" onclick="askQuestion('What makes her unique?')">
+                    <span>✨ What makes her unique?</span>
+                </button>
+                <button class="question-btn" onclick="askQuestion('Tell me about her DMZ experience')">
+                    <span>🏢 Tell me about her DMZ experience</span>
+                </button>
+            </div>
+        </div>
+
+        <div class="chat-input">
+            <input type="text" class="input-field" placeholder="Ask me about Merziya's experience, skills, or projects..." id="messageInput">
+            <button class="send-btn" onclick="sendMessage()" id="sendButton">
+                <i class="fas fa-paper-plane"></i>
+                <span>Send</span>
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const chatMessages = document.getElementById('chatMessages');
+        const messageInput = document.getElementById('messageInput');
+        const sendButton = document.getElementById('sendButton');
+
+        const responses = {
+            // Target roles and interests
+            'roles': "Merziya is passionate about roles where creativity meets strategy! She's actively seeking Marketing Coordinator, Marketing Specialist, Event Marketing Manager, or Communications roles. Having thrived in the fast-paced DMZ environment, she's drawn to innovative companies - especially tech startups, scale-ups, and organizations that value both creative thinking and data-driven results. She loves wearing multiple hats and making a real impact! 🎯",
+            
+            'target': "She's looking for that sweet spot where she can blend her love for storytelling with strategic campaign execution. Think roles in Event Marketing, Content Strategy, Digital Marketing, or Brand Communications. Her dream environment? Somewhere collaborative, growth-oriented, and where her diverse skill set can shine from day one! 🌟",
+            
+            'interested': "Merziya gravitates toward companies that aren't afraid to be bold and innovative. She's particularly excited about fast-growing tech companies, creative agencies, and organizations with strong community focus. Places where her multicultural perspective and Toronto market knowledge can add real value to the team! 🚀",
+
+            // Key projects and impact
+            'projects': "Oh, where do I start! 🎉 At DMZ, Merziya was the mastermind behind major events like Collision and Basecamp Demo Day - we're talking logistics for thousands of attendees! She didn't just execute; she innovated, creating the Event Marketing Handbook that's still used today. At Aam Creative, she managed social accounts with 50K+ followers, consistently driving engagement through trend-savvy content. Every project shows her ability to think big while nailing the details!",
+            
+            'dmz': "DMZ was where Merziya really showed her superpowers! 💫 She managed high-stakes events like Collision (Canada's largest tech conference!), Basecamp Demo Day, and the Black Innovation Summit. But here's what's impressive - she didn't just execute flawlessly, she left things better than she found them. Her Event Marketing Handbook streamlined processes for the entire team. She managed everything from vendor coordination to post-event analytics, proving she can handle complexity with grace.",
+            
+            'collision': "Collision was Merziya's time to shine on the big stage! 🎪 As one of North America's fastest-growing tech conferences, it required someone who could juggle multiple moving pieces. She managed promotional campaigns, coordinated with speakers, handled media outreach, and ensured every detail was perfect. The result? Seamless execution that contributed to the event's massive success. It's the kind of experience that shows she can handle pressure and deliver excellence.",
+            
+            'creative': "At Aam Creative, Merziya proved she's got serious digital chops! 📱 She managed social media accounts with up to 50K followers - that's no small feat. She dove deep into TikTok and Instagram trends, created content that actually resonated with audiences, and analyzed performance data monthly to optimize strategies. Plus, she designed brand decks and email campaigns that perfectly captured each client's voice. Pure creative-meets-strategic magic!",
+
+            // Skills and experience
+            'skills': "Merziya's skill set is beautifully diverse! 🎨 She's a content creation wizard (press releases, blogs, newsletters that actually get read), an event management pro, and incredibly savvy with social media strategy. Technically, she's fluent in Adobe Creative Suite, Salesforce, MailChimp, Hootsuite - you name it. But what really sets her apart is how she combines creative thinking with analytical precision. She doesn't just create; she measures, optimizes, and improves.",
+            
+            'experience': "With 3+ years across startups, creative agencies, and innovation hubs, Merziya has seen it all! 🌍 From managing 50K-follower social accounts to orchestrating high-profile corporate events, she's proven she can adapt and excel in any environment. Her experience spans content creation, PR, digital marketing, event coordination, and even team leadership. It's this versatility that makes her such a valuable addition to any team.",
+            
+            'tools': "Merziya speaks fluent 'marketing tech'! 💻 She's proficient in Salesforce (CRM mastery!), Adobe Creative Suite (design skills on point), MailChimp, Hootsuite, WordPress, Final Cut Pro X - the works. She's also comfortable with data analysis tools and has experience with SEO optimization. But here's the thing - she doesn't just use tools, she uses them strategically to drive real business results.",
+
+            // Why hire her / fit
+            'hire': "Here's why Merziya is special: she brings that rare combination of creative vision AND analytical execution. 🎯 She's managed events with thousands of attendees while maintaining a 3.96 GPA - that's serious time management skills! She doesn't just complete tasks; she improves systems (hello, Event Marketing Handbook!). Plus, she's proven she can lead teams, manage complex projects under pressure, and consistently deliver results that exceed expectations.",
+            
+            'unique': "What makes Merziya stand out? She's a systems thinker with a creative heart! ❤️ While managing high-stakes events like Collision, she was already thinking about how to make the next one even better. Her multicultural background brings fresh perspectives to campaigns, and her Toronto market knowledge is invaluable. She's someone who can design compelling content AND build the processes to scale it efficiently.",
+            
+            'fit': "Merziya thrives in collaborative, fast-moving environments where she can make a real impact! 🚀 Her DMZ experience shows she can handle ambiguity and drive results in startup-like conditions. She's detail-oriented enough to manage complex logistics but strategic enough to see the bigger picture. Companies looking for someone who can hit the ground running while growing with the organization will find her absolutely invaluable.",
+            
+            'value': "From day one, Merziya brings proven expertise in campaign execution, event management, and content creation. 💎 But here's what's really valuable - her track record of improving processes and systems. She's not just going to do the job; she's going to make the job better for everyone who comes after her. That's the kind of forward-thinking approach that drives long-term success!",
+
+            // Personal attributes
+            'personality': "Merziya's colleagues consistently praise her positive energy and collaborative spirit! ✨ She's naturally curious (always staying ahead of trends), solution-oriented (turns challenges into opportunities), and has this wonderful ability to keep teams motivated even during crunch times. Her creative approach combined with attention to detail makes her both a joy to work with and incredibly reliable.",
+            
+            'background': "Based in the vibrant Toronto market with a BA in Professional Communication from Toronto Metropolitan University (3.96 GPA - impressive, right?). 🎓 Her minor in Public Relations adds that extra strategic communication layer to everything she does. She's worked across various industries, giving her a broad perspective that's invaluable in today's diverse marketing landscape.",
+            
+            'education': "Merziya graduated from Toronto Metropolitan University with a BA in Professional Communication and a minor in Public Relations, maintaining an outstanding 3.96 GPA! 📚 Her academic excellence reflects her commitment to learning and professional growth - qualities that translate directly into her innovative approach to marketing challenges.",
+
+            // Fun/personality responses
+            'fun': "Beyond the professional achievements, Merziya brings genuine enthusiasm to everything she does! 🎉 Her Toronto roots give her deep market insights, and her multicultural perspective adds richness to campaign development. She's the kind of person who celebrates team wins, brings creative solutions to Monday morning meetings, and always has her finger on the pulse of what's trending.",
+
+            // Default responses
+            'hello': "Hello! 👋 I'm absolutely thrilled to tell you about Merziya Hussain - she's this amazing marketing professional who combines serious strategic skills with genuine creativity. Whether you want to know about her experience managing major events, her social media expertise, or why she'd be perfect for your team, I'm here for it! What sparks your curiosity?",
+            
+            'contact': "Ready to connect with Merziya? 📧 You can reach her at merz.hussain@gmail.com or call 416-677-1901. She's based in Richmond Hill, Ontario, and always excited to discuss new opportunities! Fair warning - once you start talking marketing strategy with her, you might lose track of time (in the best way possible)! 😊",
+            
+            'default': "Great question! 🤔 While I might not have specific details about that particular topic, I can tell you that Merziya's superpower is her adaptability and eagerness to tackle new challenges. Her diverse experience across content creation, event management, and digital marketing means she approaches problems with a unique perspective. Want to know more about her projects, skills, or what makes her tick professionally? I'm full of stories! ✨"
+        };
+
+        function addMessage(content, isUser = false) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${isUser ? 'user' : 'bot'}`;
+            messageDiv.innerHTML = `<div class="message-content">${content}</div>`;
+            chatMessages.appendChild(messageDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function showTypingIndicator() {
+            const typingDiv = document.createElement('div');
+            typingDiv.className = 'message bot';
+            typingDiv.id = 'typing-indicator';
+            typingDiv.innerHTML = `
+                <div class="typing-indicator">
+                    <div class="typing-dots">
+                        <div class="typing-dot"></div>
+                        <div class="typing-dot"></div>
+                        <div class="typing-dot"></div>
+                    </div>
+                </div>
+            `;
+            chatMessages.appendChild(typingDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function removeTypingIndicator() {
+            const typingIndicator = document.getElementById('typing-indicator');
+            if (typingIndicator) {
+                typingIndicator.remove();
+            }
+        }
+
+        function getResponse(message) {
+            const lowerMessage = message.toLowerCase();
+            
+            // Check for key phrases and return appropriate responses
+            if (lowerMessage.includes('role') || lowerMessage.includes('job') || lowerMessage.includes('position') || lowerMessage.includes('looking for')) {
+                return responses.roles;
+            } else if (lowerMessage.includes('project') || lowerMessage.includes('work') || lowerMessage.includes('experience')) {
+                return responses.projects;
+            } else if (lowerMessage.includes('dmz')) {
+                return responses.dmz;
+            } else if (lowerMessage.includes('collision')) {
+                return responses.collision;
+            } else if (lowerMessage.includes('skill') || lowerMessage.includes('tools') || lowerMessage.includes('software') || lowerMessage.includes('technical')) {
+                return responses.skills;
+            } else if (lowerMessage.includes('hire') || lowerMessage.includes('why') || lowerMessage.includes('choose') || lowerMessage.includes('should')) {
+                return responses.hire;
+            } else if (lowerMessage.includes('unique') || lowerMessage.includes('different') || lowerMessage.includes('special') || lowerMessage.includes('stand out')) {
+                return responses.unique;
+            } else if (lowerMessage.includes('fit') || lowerMessage.includes('culture') || lowerMessage.includes('team')) {
+                return responses.fit;
+            } else if (lowerMessage.includes('hello') || lowerMessage.includes('hi') || lowerMessage.includes('hey') || lowerMessage.includes('start')) {
+                return responses.hello;
+            } else if (lowerMessage.includes('contact') || lowerMessage.includes('reach') || lowerMessage.includes('email') || lowerMessage.includes('phone')) {
+                return responses.contact;
+            } else if (lowerMessage.includes('education') || lowerMessage.includes('school') || lowerMessage.includes('university') || lowerMessage.includes('gpa')) {
+                return responses.education;
+            } else if (lowerMessage.includes('creative') || lowerMessage.includes('aam')) {
+                return responses.creative;
+            } else if (lowerMessage.includes('background') || lowerMessage.includes('about') || lowerMessage.includes('who is')) {
+                return responses.background;
+            } else if (lowerMessage.includes('personality') || lowerMessage.includes('person') || lowerMessage.includes('character') || lowerMessage.includes('fun')) {
+                return responses.personality;
+            } else if (lowerMessage.includes('value') || lowerMessage.includes('bring') || lowerMessage.includes('offer')) {
+                return responses.value;
+            } else {
+                return responses.default;
+            }
+        }
+
+        function sendMessage() {
+            const message = messageInput.value.trim();
+            if (!message) return;
+
+            // Add user message
+            addMessage(message, true);
+            messageInput.value = '';
+            sendButton.disabled = true;
+
+            // Show typing indicator
+            showTypingIndicator();
+
+            // Simulate realistic thinking time
+            const thinkingTime = 1200 + Math.random() * 800;
+            setTimeout(() => {
+                
